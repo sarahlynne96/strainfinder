@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌿 Strain Recommender (Upgraded)</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="color-scheme" content="light dark">
+  <style>
+    /* Focus ring for keyboard users */
+    .focus-ring:focus { outline: 3px solid rgba(34,197,94,.65); outline-offset: 2px; }
+    .card-selected { box-shadow: 0 0 0 3px rgba(34,197,94,.9) inset; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased">
+  <div class="min-h-dvh max-w-5xl mx-auto px-4 py-8">
+    <header class="mb-6 sm:mb-8">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🌿</span>
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-semibold">Strain Recommender</h1>
+          <p class="text-sm sm:text-base text-gray-600">Find your perfect cannabis strain based on your preferences.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Progress -->
+    <div aria-label="Progress" class="mb-6">
+      <div class="flex items-center justify-between text-xs sm:text-sm text-gray-600 mb-2">
+        <span id="stepLabel">Step 1 of 6</span>
+        <span id="stepName">Mood</span>
+      </div>
+      <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progressBar" class="h-2 bg-emerald-500 w-0 transition-all"></div>
+      </div>
+    </div>
+
+    <!-- Wizard container -->
+    <div id="wizard" class="space-y-8">
+      <!-- STEP 1: Mood -->
+      <section data-step="1" class="step">
+        <h2 class="text-xl font-semibold mb-3">What mood are you going for?</h2>
+        <p class="text-gray-600 mb-4">Pick one or more.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" role="group" aria-label="Mood options">
+          <!-- Cards -->
+          <button class="pref-card" data-field="mood" data-value="relaxed">🌙 Relaxed</button>
+          <button class="pref-card" data-field="mood" data-value="energized">⚡ Energized</button>
+          <button class="pref-card" data-field="mood" data-value="creative">🎨 Creative</button>
+          <button class="pref-card" data-field="mood" data-value="focused">🎯 Focused</button>
+          <button class="pref-card" data-field="mood" data-value="euphoric">✨ Euphoric</button>
+          <button class="pref-card" data-field="mood" data-value="calm">🫧 Calm</button>
+          <button class="pref-card" data-field="mood" data-value="happy">😊 Happy</button>
+          <button class="pref-card" data-field="mood" data-value="social">🗣️ Social</button>
+        </div>
+      </section>
+
+      <!-- STEP 2: Symptoms -->
+      <section data-step="2" class="step hidden">
+        <h2 class="text-xl font-semibold mb-3">Any symptoms to relieve?</h2>
+        <p class="text-gray-600 mb-4">Pick what's relevant.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" role="group" aria-label="Symptoms options">
+          <button class="pref-card" data-field="symptoms" data-value="pain">💢 Pain</button>
+          <button class="pref-card" data-field="symptoms" data-value="anxiety">🫀 Anxiety</button>
+          <button class="pref-card" data-field="symptoms" data-value="insomnia">😴 Insomnia</button>
+          <button class="pref-card" data-field="symptoms" data-value="nausea">🤢 Nausea</button>
+          <button class="pref-card" data-field="symptoms" data-value="inflammation">🔥 Inflammation</button>
+          <button class="pref-card" data-field="symptoms" data-value="stress">🌀 Stress</button>
+          <button class="pref-card" data-field="symptoms" data-value="depression">🌧️ Depression</button>
+          <button class="pref-card" data-field="symptoms" data-value="headaches">🤕 Headaches</button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Terpenes -->
+      <section data-step="3" class="step hidden">
+        <h2 class="text-xl font-semibold mb-3">Preferred terpenes</h2>
+        <p class="text-gray-600 mb-4">Hover for tips; pick a few.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" role="group" aria-label="Terpene options">
+          <button class="pref-card" title="Earthy, musky; often relaxing" data-field="terpenes" data-value="myrcene">🌿 Myrcene</button>
+          <button class="pref-card" title="Citrus; uplifting" data-field="terpenes" data-value="limonene">🍋 Limonene</button>
+          <button class="pref-card" title="Pine; alertness" data-field="terpenes" data-value="pinene">🌲 Pinene</button>
+          <button class="pref-card" title="Spicy; body comfort" data-field="terpenes" data-value="caryophyllene">🌶️ Caryophyllene</button>
+          <button class="pref-card" title="Floral; calm" data-field="terpenes" data-value="linalool">💐 Linalool</button>
+          <button class="pref-card" title="Hoppy; appetite control" data-field="terpenes" data-value="humulene">🍺 Humulene</button>
+          <button class="pref-card" title="Fresh/herbal; clear-headed" data-field="terpenes" data-value="terpinolene">🪵 Terpinolene</button>
+        </div>
+      </section>
+
+      <!-- STEP 4: Type/Category -->
+      <section data-step="4" class="step hidden">
+        <h2 class="text-xl font-semibold mb-3">Type / category</h2>
+        <p class="text-gray-600 mb-4">Pick what fits your vibe.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" role="group" aria-label="Type options">
+          <button class="pref-card" data-field="type" data-value="indica">🌌 Indica (Relaxing)</button>
+          <button class="pref-card" data-field="type" data-value="sativa">🌞 Sativa (Energizing)</button>
+          <button class="pref-card" data-field="type" data-value="hybrid">⚖️ Hybrid (Balanced)</button>
+          <button class="pref-card" data-field="type" data-value="cbd">🧊 High CBD</button>
+          <button class="pref-card" data-field="type" data-value="thc">🔥 High THC</button>
+          <button class="pref-card" data-field="type" data-value="balanced">🫱🏻‍🫲🏽 Balanced THC/CBD</button>
+        </div>
+      </section>
+
+      <!-- STEP 5: Desired Experience -->
+      <section data-step="5" class="step hidden">
+        <h2 class="text-xl font-semibold mb-3">Desired experience</h2>
+        <p class="text-gray-600 mb-4">Fine-tune intensity and duration.</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3" role="group" aria-label="Experience options">
+          <button class="pref-card" data-field="experience" data-value="mild">🪶 Mild / Subtle</button>
+          <button class="pref-card" data-field="experience" data-value="moderate">🌊 Moderate</button>
+          <button class="pref-card" data-field="experience" data-value="strong">💥 Strong / Intense</button>
+          <button class="pref-card" data-field="experience" data-value="long-lasting">⏳ Long-lasting</button>
+          <button class="pref-card" data-field="experience" data-value="quick-onset">⚡ Quick Onset</button>
+        </div>
+      </section>
+
+      <!-- STEP 6: Results -->
+      <section data-step="6" class="step hidden">
+        <h2 class="text-xl font-semibold mb-3">Your personalized recommendations</h2>
+        <div id="dataLoadNotice" class="hidden mb-3 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></div>
+        <div class="flex items-center gap-3 mb-4">
+          <button id="viewFavsBtn" class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200">Show favorites</button>
+          <span id="resultsCount" class="text-sm text-gray-600"></span>
+        </div>
+        <div id="recommendations" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div class="flex items-center gap-3 mt-6">
+          <button id="startOver" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200">Start over</button>
+          <button id="refine" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Refine choices</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Controls -->
+    <div class="mt-8 flex items-center justify-between">
+      <button id="backBtn" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 disabled:opacity-40" disabled>Back</button>
+      <div class="flex items-center gap-2">
+        <button id="skipBtn" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200">Skip</button>
+        <button id="nextBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Next</button>
+      </div>
+    </div>
+
+    <!-- Hidden selects preserved for compatibility with existing script.js IDs -->
+    <div class="hidden" aria-hidden="true">
+      <select id="mood" multiple></select>
+      <select id="symptoms" multiple></select>
+      <select id="terpenes" multiple></select>
+      <select id="type" multiple></select>
+      <select id="experience" multiple></select>
+      <button id="getRecommendations">Get Recommendations</button>
+    </div>
+  </div>
+
+  <script>
+    // --- Utilities ---
+    const qs = (s, r=document) => r.querySelector(s);
+    const qsa = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+    // Global data store
+    let DATA = [];
+    let SHOW_FAVORITES_ONLY = false;
+    const FAV_KEY = 'srn_favorites_v1';
+
+    // Favorites helpers
+    const favs = () => new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]'));
+    function isFav(id){ return favs().has(id); }
+    function toggleFav(id){
+      const set = favs();
+      if(set.has(id)) set.delete(id); else set.add(id);
+      localStorage.setItem(FAV_KEY, JSON.stringify([...set]));
+    }
+
+    // Make preference cards accessible + toggleable
+    function enhancePrefCards(){
+      qsa('.pref-card').forEach(btn => {
+        btn.type = 'button';
+        btn.classList.add('focus-ring','rounded-2xl','border','border-gray-200','bg-white','px-4','py-3','text-left','hover:border-emerald-400','transition','shadow-sm');
+        btn.setAttribute('role','switch');
+        btn.setAttribute('aria-checked','false');
+        btn.addEventListener('click', () => toggleCard(btn));
+        btn.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggleCard(btn);} });
+      });
+    }
+
+    function toggleCard(btn){
+      const field = btn.dataset.field; const value = btn.dataset.value;
+      const isActive = btn.classList.toggle('card-selected');
+      btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+      syncHiddenSelect(field, value, isActive);
+    }
+
+    function syncHiddenSelect(field, value, add){
+      const sel = qs('#'+field);
+      const exists = qsa('option', sel).find(o=>o.value===value);
+      if(add && !exists){ const o=document.createElement('option'); o.value=value; o.selected=true; sel.appendChild(o); }
+      if(!add && exists){ exists.remove(); }
+    }
+
+    // --- Data loading ---
+    async function loadData(){
+      const notice = qs('#dataLoadNotice');
+      // Try backend first → /api/strains; fallback to local JSON; then demo
+      try {
+        const res = await fetch('/api/strains',{cache:'no-store'});
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        DATA = await res.json();
+        // Informative hint (not shown unless previously visible)
+      } catch (e1) {
+        try {
+          const res2 = await fetch('strains.min.json',{cache:'no-store'});
+          if(!res2.ok) throw new Error('HTTP '+res2.status);
+          DATA = await res2.json();
+          notice.classList.remove('hidden');
+          notice.textContent = 'Backend not found. Loaded local strains.min.json.';
+        } catch(e2){
+          notice.classList.remove('hidden');
+          notice.textContent = 'No backend or local JSON found. Using demo data.';
+          DATA = demoData();
+        }
+      }
+    } catch (e) {
+        notice.classList.remove('hidden');
+        notice.textContent = 'Could not load strains.min.json. Using demo data. Place the JSON file next to index.html to enable full recommendations.';
+        DATA = demoData();
+      }
+    }
+
+    // --- Wizard logic ---
+    const totalSteps = 6; let step = 1;
+    function renderStep(){
+      qsa('.step').forEach(s => s.classList.add('hidden'));
+      qs('.step[data-step="'+step+'"]').classList.remove('hidden');
+      // Progress
+      const pct = Math.round((step-1)/(totalSteps-1)*100);
+      qs('#progressBar').style.width = pct+'%';
+      qs('#stepLabel').textContent = `Step ${step} of ${totalSteps}`;
+      const names = ['Mood','Symptoms','Terpenes','Type','Experience','Results'];
+      qs('#stepName').textContent = names[step-1];
+      // Buttons
+      qs('#backBtn').disabled = step===1;
+      qs('#nextBtn').textContent = (step===totalSteps? 'Finish' : 'Next');
+      qs('#skipBtn').classList.toggle('invisible', step===totalSteps);
+    }
+
+    function next(){
+      if(step < totalSteps-1){ step++; renderStep(); return; }
+      if(step === totalSteps-1){ // going to results
+        step = totalSteps; renderStep();
+        // trigger recommendations
+        qs('#getRecommendations').click();
+      }
+    }
+    function back(){ if(step>1){ step--; renderStep(); } }
+    function skip(){ next(); }
+
+    // --- Preference extraction ---
+    function getPrefs(){
+      const raw = ['mood','symptoms','terpenes','type','experience']
+        .reduce((acc,k)=>{ acc[k]=qsa('#'+k+' option').map(o=>o.value); return acc; },{});
+      return normalizePrefs(raw);
+    }
+
+    const EFFECT_SYNONYMS = {
+      // moods -> positive effects
+      relaxed: 'relaxed', calm: 'relaxed', happy: 'happy', euphoric: 'euphoric',
+      creative: 'creative', focused: 'focused', energized: 'energetic', social: 'talkative',
+      // symptoms -> medical effects
+      pain: 'pain', anxiety: 'anxiety', insomnia: 'insomnia', nausea: 'nausea',
+      inflammation: 'inflammation', stress: 'stress', depression: 'depression', headaches: 'headache'
+    };
+
+    function normalizePrefs(p){
+      const out = JSON.parse(JSON.stringify(p));
+      out.mood = (p.mood||[]).map(x=>EFFECT_SYNONYMS[x]||x);
+      out.symptoms = (p.symptoms||[]).map(x=>EFFECT_SYNONYMS[x]||x);
+      out.terpenes = (p.terpenes||[]).map(x=>x.toLowerCase());
+      out.type = (p.type||[]).map(x=>x.toLowerCase());
+      out.experience = (p.experience||[]).map(x=>x.toLowerCase());
+      return out;
+    }
+
+    // --- Scoring ---
+    function scoreStrain(s, prefs){
+      let score = 0; let reasons = [];
+      const pos = s.effects?.positive||[];
+      const med = s.effects?.medical||[];
+      const terps = (s.terpenes||[]).map(t=>String(t).toLowerCase());
+      const type = String(s.type||'').toLowerCase();
+
+      // Moods
+      (prefs.mood||[]).forEach(m=>{ if(pos.includes(m)){ score+=3; reasons.push(`Matches mood: ${m}`); } });
+      // Symptoms
+      (prefs.symptoms||[]).forEach(sym=>{ if(med.includes(sym)){ score+=3; reasons.push(`Targets: ${sym}`); } });
+      // Terpenes
+      (prefs.terpenes||[]).forEach(t=>{ if(terps.includes(t)){ score+=2; reasons.push(`Contains terpene: ${t}`); } });
+      // Type
+      const typeMatch = {
+        indica: type.includes('indica'),
+        sativa: type.includes('sativa'),
+        hybrid: type.includes('hybrid'),
+        cbd: type.includes('high cbd') || type==='cbd',
+        thc: type.includes('high thc'),
+        balanced: type.includes('balanced')
+      };
+      (prefs.type||[]).forEach(t=>{ if(typeMatch[t]){ score+=1; reasons.push(`Type match: ${s.type}`); } });
+
+      // Experience heuristics using THC range
+      const maxTHC = s.thc?.max;
+      if (typeof maxTHC === 'number'){
+        if(prefs.experience?.includes('mild') && maxTHC < 10){ score+=2; reasons.push('Mild potency'); }
+        if(prefs.experience?.includes('strong') && maxTHC >= 20){ score+=2; reasons.push('Strong potency'); }
+        if(prefs.experience?.includes('long-lasting') && maxTHC >= 20){ score+=1; reasons.push('Likely longer duration'); }
+        if(prefs.experience?.includes('quick-onset') && maxTHC >= 15){ score+=1; reasons.push('Potentially quick onset'); }
+      }
+
+      return {score, reasons};
+    }
+
+    function recommend(prefs, limit=24){
+      const scored = DATA.map(s=>{ const r=scoreStrain(s,prefs); return {s, ...r}; })
+        .filter(x=>x.score>0);
+      const filtered = SHOW_FAVORITES_ONLY ? scored.filter(x=>isFav(x.s.id)) : scored;
+      filtered.sort((a,b)=> b.score - a.score);
+      return filtered.slice(0, limit);
+    }
+
+    // --- Rendering ---
+    function renderRecommendations(){
+      const prefs = getPrefs();
+      const recs = recommend(prefs);
+      const grid = qs('#recommendations'); grid.innerHTML = '';
+      const count = qs('#resultsCount');
+      count.textContent = `${recs.length} matches` + (SHOW_FAVORITES_ONLY ? ' (favorites only)' : '');
+      recs.forEach(r => grid.appendChild(renderCard(r.s, r.reasons)));
+      if(recs.length===0){
+        grid.innerHTML = `<div class='text-sm text-gray-600'>No results. Try removing some filters or turning off Favorites-only.</div>`;
+      }
+    }
+
+    function renderCard(s, reasons){
+      const el = document.createElement('article');
+      el.className = 'rounded-2xl border border-gray-200 bg-white p-4 shadow-sm flex flex-col gap-3';
+      const thc = s.thc && (s.thc.max!=null || s.thc.level) ?
+        (s.thc.min!=null && s.thc.max!=null ? `${s.thc.min.toFixed(0)}–${s.thc.max.toFixed(0)}%` : (s.thc.level || '—')) : '—';
+      const cbd = s.cbd && (s.cbd.max!=null) ?
+        (s.cbd.min!=null && s.cbd.max!=null ? `${s.cbd.min.toFixed(1)}–${s.cbd.max.toFixed(1)}%` : `${s.cbd.max.toFixed(1)}%`) : '—';
+
+      const tags = [];
+      (s.terpenes||[]).slice(0,3).forEach(t=>tags.push(String(t)));
+      (s.effects?.positive||[]).slice(0,2).forEach(e=>tags.push(e));
+
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="font-semibold text-lg">${s.name}</h3>
+            <p class="text-gray-600 text-sm">${s.type || '—'}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="favBtn px-2 py-1 rounded-lg border" aria-label="Save favorite" data-id="${s.id}">♡</button>
+            <span class="text-xs px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">${s.type || '—'}</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-1">${tags.map(t=>`<span class='text-xs px-2 py-1 rounded-full bg-gray-100 border'>${t}</span>`).join('')}</div>
+        <div class="text-sm text-gray-700">${(s.description||'').slice(0,160)}${(s.description||'').length>160?'…':''}</div>
+        <div class="text-sm grid grid-cols-2 gap-2">
+          <div>THC: <strong>${thc}</strong></div>
+          <div>CBD: <strong>${cbd}</strong></div>
+        </div>
+        <details class="rounded-xl bg-gray-50 border p-3">
+          <summary class="cursor-pointer text-sm font-medium">Why this pick?</summary>
+          <ul class="mt-2 list-disc list-inside text-sm text-gray-700">${reasons.map(r=>`<li>${r}</li>`).join('') || '<li>General relevance</li>'}</ul>
+        </details>
+        <div class="flex items-center justify-between mt-auto">
+          <button class="simBtn px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200" data-id="${s.id}">View similar</button>
+          <a class="px-3 py-2 rounded-xl bg-gray-900 text-white hover:bg-black" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(s.name+' strain')}">Search strain</a>
+        </div>`;
+
+      // Wire favorite button state
+      const favBtn = el.querySelector('.favBtn');
+      const setFavUI = () => { favBtn.textContent = isFav(s.id) ? '❤' : '♡'; };
+      favBtn.addEventListener('click', ()=>{ toggleFav(s.id); setFavUI(); });
+      setFavUI();
+
+      // Similar button: boost same type or terpene
+      el.querySelector('.simBtn').addEventListener('click', ()=>{
+        // Temp heuristic: add the first terpene and type to prefs (hidden selects) then re-render
+        if((s.terpenes||[])[0]){
+          syncHiddenSelect('terpenes', String((s.terpenes||[])[0]).toLowerCase(), true);
+        }
+        const t = String(s.type||'').toLowerCase();
+        if(t.includes('indica')) syncHiddenSelect('type','indica',true);
+        else if(t.includes('sativa')) syncHiddenSelect('type','sativa',true);
+        else if(t.includes('hybrid')) syncHiddenSelect('type','hybrid',true);
+        renderRecommendations();
+      });
+
+      return el;
+    }
+
+    // --- Hook into hidden #getRecommendations (keeps compatibility)
+    qs('#getRecommendations').addEventListener('click', renderRecommendations);
+
+    // Controls
+    qs('#nextBtn').addEventListener('click', next);
+    qs('#backBtn').addEventListener('click', back);
+    qs('#skipBtn').addEventListener('click', skip);
+
+    qs('#startOver')?.addEventListener('click', ()=>{ step=1; qsa('option').forEach(o=>o.remove()); qsa('.pref-card.card-selected').forEach(b=>b.classList.remove('card-selected')); SHOW_FAVORITES_ONLY=false; renderStep(); });
+    qs('#refine')?.addEventListener('click', ()=>{ step=1; renderStep(); });
+    qs('#viewFavsBtn')?.addEventListener('click', ()=>{ SHOW_FAVORITES_ONLY=!SHOW_FAVORITES_ONLY; qs('#viewFavsBtn').textContent = SHOW_FAVORITES_ONLY? 'Show all' : 'Show favorites'; renderRecommendations(); });
+
+    // --- Demo fallback data (if JSON missing) ---
+    function demoData(){
+      return [
+        {id:1,name:'Blue Dream',type:'Hybrid',description:'Balanced, creative, berry notes',terpenes:['Limonene','Pinene'],effects:{positive:['creative','happy'],medical:['stress']},thc:{min:18,max:22},cbd:{min:0,max:1}},
+        {id:2,name:'Granddaddy Purple',type:'Indica',description:'Deep relaxation, grape flavor',terpenes:['Myrcene'],effects:{positive:['relaxed','sleepy'],medical:['insomnia','pain']},thc:{min:17,max:20},cbd:{min:0,max:1}},
+        {id:3,name:'Sour Diesel',type:'Sativa',description:'Energetic, pungent diesel',terpenes:['Caryophyllene'],effects:{positive:['energetic','focused'],medical:['depression']},thc:{min:19,max:23},cbd:{min:0,max:1}},
+        {id:4,name:'Harlequin',type:'High CBD',description:'Clear-headed relief, mild',terpenes:['Balanced'],effects:{positive:['clear_headed'],medical:['anxiety']},thc:{min:4,max:7},cbd:{min:8,max:12}},
+        {id:5,name:'GSC',type:'Hybrid',description:'Euphoric, dessert-like',terpenes:['Linalool'],effects:{positive:['relaxed','euphoric'],medical:['stress']},thc:{min:20,max:24},cbd:{min:0,max:1}}
+      ];
+    }
+
+    // Init
+    enhancePrefCards();
+    loadData().then(()=>{ renderStep(); });
+  </script>
+</body>
+</html>
